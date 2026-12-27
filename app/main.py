@@ -42,3 +42,24 @@ def upload(file: UploadFile = File(...), doc_type: DocType = Form(...)):
 def ask(body: Question):
     result = graph.invoke({"question": body.question, "doc_type": body.doc_type})
     return {"answer": result["answer"], "citations": result["citations"]}
+
+
+# Demo setup: redirect the home page and preload fictional documents
+from fastapi.responses import RedirectResponse
+
+from app.store import MemoryStore
+
+SAMPLES = [
+    ("trial_report", "sample_trial_report", "Fictional trial DEMO-001 studied the invented drug Examplamab "
+     "in 120 adults. The most common side effect was headache."),
+    ("regulatory", "sample_guidance", "Fictional guidance: serious adverse events must be reported "
+     "to the sponsor within 24 hours."),
+]
+if type(store) is MemoryStore:  # never write samples into Cosmos DB
+    store.add([{"id": name, "source": name, "doc_type": kind, "page": 1, "text": text,
+                "vector": embedder.embed_query(text)} for kind, name, text in SAMPLES])
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/docs")
