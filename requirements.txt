@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-multipart
+pydantic
+python-dotenv
+python-docx
+pypdf
+langchain-core
+langchain-openai
+langgraph
+azure-cosmos
+pytest
+httpx
